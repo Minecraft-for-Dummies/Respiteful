@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "respiteful:black_tea_cake_slice"
+    },
+    {
+      "item": "respiteful:black_tea_cake_slice"
+    },
+    {
+      "item": "respiteful:black_tea_cake_slice"
+    },
+    {
+      "item": "respiteful:black_tea_cake_slice"
+    },
+    {
+      "item": "respiteful:black_tea_cake_slice"
+    },
+    {
+      "item": "respiteful:black_tea_cake_slice"
+    },
+    {
+      "item": "respiteful:black_tea_cake_slice"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "respiteful:black_tea_cake"
+  }
+}

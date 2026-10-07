@@ -11,12 +11,11 @@ import net.minecraft.Util;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraftforge.eventbus.api.IEventBus;
+import net.neoforged.bus.api.IEventBus;
 import plus.dragons.respiteful.data.RespitefulBlockStates;
 import plus.dragons.respiteful.data.RespitefulBlockTags;
 import plus.dragons.respiteful.data.RespitefulRecipes;
@@ -24,7 +23,7 @@ import plus.dragons.respiteful.common.RespitefulCauldronInteractions;
 import plus.dragons.respiteful.common.block.RespitefulFlavoredCakeBlock;
 import plus.dragons.respiteful.common.block.RespitefulFlavoredCandleCakeBlock;
 import plus.dragons.respiteful.entries.RespitefulItems.Foods;
-import umpaz.farmersrespite.common.registry.FRItems;
+import com.farmersrespite.core.registry.FRItems;
 
 import java.util.LinkedHashMap;
 import java.util.function.Supplier;
@@ -77,7 +76,6 @@ public class RespitefulBlocks {
         .tag(BlockTags.MINEABLE_WITH_SHOVEL)
         .recipe((ctx, prov) -> RespitefulRecipes.iceCreamBlock(ctx, prov, RespitefulItems.GREEN_TEA_ICE_CREAM))
         .item()
-        .tab(CreativeModeTabs.BUILDING_BLOCKS)
         .build()
         .register();
     public static final BlockEntry<Block> YELLOW_TEA_ICE_CREAM_BLOCK = REGISTRATE.block("yellow_tea_ice_cream_block", Block::new)
@@ -86,7 +84,6 @@ public class RespitefulBlocks {
         .tag(BlockTags.MINEABLE_WITH_SHOVEL)
         .recipe((ctx, prov) -> RespitefulRecipes.iceCreamBlock(ctx, prov, RespitefulItems.YELLOW_TEA_ICE_CREAM))
         .item()
-        .tab(CreativeModeTabs.BUILDING_BLOCKS)
         .build()
         .register();
     public static final BlockEntry<Block> BLACK_TEA_ICE_CREAM_BLOCK = REGISTRATE.block("black_tea_ice_cream_block", Block::new)
@@ -95,7 +92,6 @@ public class RespitefulBlocks {
         .tag(BlockTags.MINEABLE_WITH_SHOVEL)
         .recipe((ctx, prov) -> RespitefulRecipes.iceCreamBlock(ctx, prov, RespitefulItems.BLACK_TEA_ICE_CREAM))
         .item()
-        .tab(CreativeModeTabs.BUILDING_BLOCKS)
         .build()
         .register();
     public static final BlockEntry<Block> COFFEE_ICE_CREAM_BLOCK = REGISTRATE.block("coffee_ice_cream_block", Block::new)
@@ -104,21 +100,20 @@ public class RespitefulBlocks {
         .tag(BlockTags.MINEABLE_WITH_SHOVEL)
         .recipe((ctx, prov) -> RespitefulRecipes.iceCreamBlock(ctx, prov, RespitefulItems.COFFEE_ICE_CREAM))
         .item()
-        .tab(CreativeModeTabs.BUILDING_BLOCKS)
         .build()
         .register();
     public static final BlockEntry<MilkshakeCauldronBlock> GREEN_TEA_MILKSHAKE_CAULDRON =
         milkshakeCauldron("green_tea_milkshake_cauldron", RespitefulCauldronInteractions.GREEN_TEA_MILKSHAKE,
-            new net.minecraft.resources.ResourceLocation("neapolitan", "block/mint_milkshake"));
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("neapolitan", "block/mint_milkshake"));
     public static final BlockEntry<MilkshakeCauldronBlock> YELLOW_TEA_MILKSHAKE_CAULDRON =
         milkshakeCauldron("yellow_tea_milkshake_cauldron", RespitefulCauldronInteractions.YELLOW_TEA_MILKSHAKE,
-            new net.minecraft.resources.ResourceLocation("neapolitan", "block/banana_milkshake"));
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("neapolitan", "block/banana_milkshake"));
     public static final BlockEntry<MilkshakeCauldronBlock> BLACK_TEA_MILKSHAKE_CAULDRON =
         milkshakeCauldron("black_tea_milkshake_cauldron", RespitefulCauldronInteractions.BLACK_TEA_MILKSHAKE,
-            new net.minecraft.resources.ResourceLocation("neapolitan", "block/adzuki_milkshake"));
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("neapolitan", "block/adzuki_milkshake"));
     public static final BlockEntry<MilkshakeCauldronBlock> COFFEE_MILKSHAKE_CAULDRON =
         milkshakeCauldron("coffee_milkshake_cauldron", RespitefulCauldronInteractions.COFFEE_MILKSHAKE,
-            new net.minecraft.resources.ResourceLocation("neapolitan", "block/chocolate_milkshake"));
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("neapolitan", "block/chocolate_milkshake"));
     private static final LinkedHashMap<Block, String> CANDLE_NAMES = Util.make(new LinkedHashMap<>(), map -> {
         map.put(Blocks.CANDLE, "candle");
         map.put(Blocks.WHITE_CANDLE, "white_candle");
@@ -171,9 +166,9 @@ public class RespitefulBlocks {
     }
 
     private static BlockEntry<MilkshakeCauldronBlock> milkshakeCauldron(
-        String name, com.teamabnormals.blueprint.core.api.BlueprintCauldronInteraction interactions,
+        String name, net.minecraft.core.cauldron.CauldronInteraction.InteractionMap interactions,
         net.minecraft.resources.ResourceLocation contentTexture) {
-        return REGISTRATE.block(name, properties -> new MilkshakeCauldronBlock(interactions.map()))
+        return REGISTRATE.block(name, properties -> new MilkshakeCauldronBlock(interactions))
             .blockstate((ctx, prov) -> RespitefulBlockStates.milkshakeCauldron(ctx, prov, contentTexture))
             .tag(BlockTags.CAULDRONS)
             .loot((loot, block) -> loot.dropOther(block, Blocks.CAULDRON))

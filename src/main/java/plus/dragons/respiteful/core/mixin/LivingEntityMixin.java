@@ -13,7 +13,7 @@ public class LivingEntityMixin {
 
     @WrapWithCondition(method = "addEatEffect", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;addEffect(Lnet/minecraft/world/effect/MobEffectInstance;)Z"))
     private boolean maturityIgnoreHarmfulFoodEffects(LivingEntity entity, MobEffectInstance effect) {
-        return !(entity.hasEffect(RespitefulMobEffects.MATURITY.get()) && effect.getEffect().getCategory() == MobEffectCategory.HARMFUL);
+        return !(entity.hasEffect(RespitefulMobEffects.MATURITY) && effect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL);
     }
 
 }

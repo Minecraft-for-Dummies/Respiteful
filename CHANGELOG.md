@@ -1,5 +1,5 @@
-## Respiteful 1.4.2
+## Respiteful 1.5.0
 
-### Fixed
+### Changed
 
-- Fixed a startup deadlock when loading alongside Create: Central Kitchen ([#35](https://github.com/DragonsPlusMinecraft/Respiteful/issues/35)).
+- Ported to NeoForge 1.21.1 with Blueprint 8.2.0, Neapolitan 6.0.1, Farmer's Delight 1.3.4, and Farmer's Respite Unofficial Port 3.0.1.

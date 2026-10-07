@@ -23,28 +23,22 @@ class ReleaseMetadataTest {
     void releaseAndDependencyBaselineIsPinned() throws IOException {
         String properties = read("gradle.properties");
         assertContains(properties,
-            "minecraft_version_range=[1.20.1,1.20.2)",
-            "forge_version=47.1.33",
-            "forge_version_range=[47.1.33,48)",
-            "loader_version_range=[47,48)",
-            "mod_version=1.4.2",
-            "blueprint_version = 7.1.4",
-            "blueprint_version_spec = [7.1.3,8)",
-            "neapolitan_version = 5.1.0",
-            "neapolitan_version_spec = [5.1.0,6)",
-            "farmersdelight_version = 1.20.1-1.3.2",
-            "farmersdelight_version_spec = [1.20.1-1.3.2,1.20.1-1.4)",
-            "farmersrespite_version = 1.20.1-2.1.2",
-            "farmersrespite_version_spec = [1.20.1-2.1,1.20.1-2.2)",
-            "jei_version = 15.20.0.112",
-            "create_version = 6.0.8",
-            "emi_version = 1.1.24+1.20.1+forge",
-            "tconstruct_version = 1.20.1-3.11.2.166",
-            "thermal_core_version = 1.20.1-11.0.6.24",
-            "thermal_foundation_version = 1.20.1-11.0.6.70",
-            "bucketlib_version = 1.20.1-2.3.8.0");
+            "minecraft_version=1.21.1",
+            "minecraft_version_range=[1.21.1,1.22)",
+            "neo_version=21.1.233",
+            "neo_version_range=[21.1.160,)",
+            "loader_version_range=[4,)",
+            "mod_version=1.5.0",
+            "blueprint_version=8.2.0",
+            "blueprint_version_spec=[8.2.0,9)",
+            "neapolitan_version=6.0.1",
+            "neapolitan_version_spec=[6.0.1,7)",
+            "farmersdelight_version=1.21.1-1.3.4",
+            "farmersdelight_version_spec=[1.3.4,1.4)",
+            "farmersrespite_version=3.0.1",
+            "farmersrespite_version_spec=[3.0.1,4)");
 
-        String modsToml = read("src/main/resources/META-INF/mods.toml");
+        String modsToml = read("src/main/resources/META-INF/neoforge.mods.toml");
         for (String modId : List.of("blueprint", "neapolitan", "farmersdelight", "farmersrespite")) {
             assertTrue(modsToml.contains("modId=\"" + modId + "\""), "missing required mod " + modId);
         }
@@ -65,30 +59,30 @@ class ReleaseMetadataTest {
     @Test
     void milkshakeRecipesProduceThreeBottles() throws IOException {
         for (String milkshake : MILKSHAKES) {
-            String recipe = read("src/generated/resources/data/respiteful/recipes/" + milkshake + ".json");
+            String recipe = read("src/generated/resources/data/respiteful/recipe/" + milkshake + ".json");
             assertContains(recipe,
                 "\"count\": 3",
-                "\"tag\": \"forge:milk\"",
-                "\"item\": \"respiteful:" + milkshake + "\"");
+                "\"tag\": \"c:milk\"",
+                "\"id\": \"respiteful:" + milkshake + "\"");
             assertEquals(3, occurrences(recipe, "\"item\": \"minecraft:glass_bottle\""), milkshake);
         }
     }
 
     @Test
     void generatedCauldronAndCuttingDataIsComplete() throws IOException {
-        String cauldrons = read("src/generated/resources/data/minecraft/tags/blocks/cauldrons.json");
+        String cauldrons = read("src/generated/resources/data/minecraft/tags/block/cauldrons.json");
         for (String milkshake : MILKSHAKES) {
             assertTrue(cauldrons.contains("respiteful:" + milkshake + "_cauldron"));
             assertTrue(Files.exists(PROJECT.resolve(
                 "src/generated/resources/assets/respiteful/blockstates/" + milkshake + "_cauldron.json")));
             assertFalse(Files.exists(PROJECT.resolve(
                 "src/generated/resources/assets/respiteful/models/item/" + milkshake + "_cauldron.json")));
-            String loot = read("src/generated/resources/data/respiteful/loot_tables/blocks/"
+            String loot = read("src/generated/resources/data/respiteful/loot_table/blocks/"
                 + milkshake + "_cauldron.json");
             assertTrue(loot.contains("\"name\": \"minecraft:cauldron\""), milkshake);
         }
         for (String tea : List.of("green_tea", "yellow_tea", "black_tea")) {
-            String cutting = read("src/generated/resources/data/respiteful/recipes/cutting/" + tea + "_cake.json");
+            String cutting = read("src/generated/resources/data/respiteful/recipe/cutting/" + tea + "_cake.json");
             assertContains(cutting, "\"tag\": \"farmersdelight:tools/knives\"", "\"count\": 7");
         }
     }
@@ -107,7 +101,7 @@ class ReleaseMetadataTest {
             "blueprint", "VsM5EDoI",
             "neapolitan", "InYMuiQt",
             "farmers-delight", "R2OftAxM",
-            "farmers-respite", "fasdaXH5");
+            "farmers-respite-unofficial-port", "AioQLjKj");
         for (Map.Entry<String, String> dependency : dependencies.entrySet()) {
             assertEquals(1, occurrences(build,
                 "[curseforge: \"" + dependency.getKey() + "\","), dependency.getKey());
@@ -124,31 +118,22 @@ class ReleaseMetadataTest {
     void changelogContainsOnlyTheCurrentRelease() throws IOException {
         String changelog = read("CHANGELOG.md");
         assertEquals(1, occurrences(changelog, "## Respiteful "));
-        assertTrue(changelog.startsWith("## Respiteful 1.4.2"));
+        assertTrue(changelog.startsWith("## Respiteful 1.5.0"));
     }
 
     @Test
-    void automationUsesJava17() throws IOException {
+    void automationUsesJava21() throws IOException {
         for (String workflow : List.of("build.yml", "publish.yml", "publish-to-maven.yml", "publish-to-mod-platform.yml")) {
             String yaml = read(".github/workflows/" + workflow);
-            assertTrue(yaml.contains("java-version: '17'"), workflow);
-            assertFalse(yaml.contains("java-version: '21'"), workflow);
+            assertTrue(yaml.contains("java-version: '21'"), workflow);
+            assertFalse(yaml.contains("java-version: '17'"), workflow);
         }
         String build = read(".github/workflows/build.yml");
         assertContains(build,
-            "Forge 47.1.33",
-            "Forge 47.4.10",
-            "Forge 47.4.22",
-            "NeoForge 47.1.106",
-            "-Plegacy_neoforge_version=1.20.1-47.1.106",
-            "clean build -Pmod_version=1.4.2-rc.1",
-            "name: respiteful-1.4.2-rc.1",
-            "Build compatibility target",
-            "Build integration pack",
-            "id: emi_tconstruct",
-            "id: thermal",
-            "id: bucketlib",
-            "-Pcompatibility_pack=${{ matrix.pack.id }}");
+            "clean build -Pmod_version=1.5.0-rc.1",
+            "name: respiteful-1.5.0-rc.1");
+        assertFalse(build.contains("Forge 47"));
+        assertFalse(build.contains("compatibility_pack"));
     }
 
     private static String read(String relative) throws IOException {

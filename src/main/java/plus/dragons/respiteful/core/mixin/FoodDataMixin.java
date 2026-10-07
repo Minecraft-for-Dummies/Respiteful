@@ -23,7 +23,7 @@ public class FoodDataMixin {
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void respiteful$updateMaturity(Player player, CallbackInfo ci) {
-        var instance = player.getEffect(RespitefulMobEffects.MATURITY.get());
+        var instance = player.getEffect(RespitefulMobEffects.MATURITY);
         if (instance == null) {
             this.respiteful$maturity = 0;
         } else {

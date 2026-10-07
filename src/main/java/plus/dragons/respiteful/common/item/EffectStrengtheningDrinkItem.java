@@ -23,9 +23,7 @@ public class EffectStrengtheningDrinkItem extends EffectTransformingDrinkItem {
             effect.getAmplifier() + 1,
             effect.isAmbient(),
             effect.isVisible(),
-            effect.showIcon(),
-            null,
-            effect.getEffect().createFactorData()
+            effect.showIcon()
         );
         var hiddenEffect = ((MobEffectInstanceAccessor) effect).getHiddenEffect();
         if (hiddenEffect != null) {

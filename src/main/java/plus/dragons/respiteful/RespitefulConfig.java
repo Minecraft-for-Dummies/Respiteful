@@ -1,27 +1,27 @@
 package plus.dragons.respiteful;
 
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.common.ForgeConfigSpec.Builder;
-import net.minecraftforge.common.ForgeConfigSpec.ConfigValue;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec.Builder;
+import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
 import org.apache.commons.lang3.tuple.Pair;
 import plus.dragons.respiteful.entries.RespitefulItems;
 
 public class RespitefulConfig {
     public static final Common COMMON;
-    public static final ForgeConfigSpec COMMON_SPEC;
+    public static final ModConfigSpec COMMON_SPEC;
 
     static {
-        Pair<Common, ForgeConfigSpec> common = new Builder().configure(Common::new);
+        Pair<Common, ModConfigSpec> common = new Builder().configure(Common::new);
         COMMON = common.getLeft();
         COMMON_SPEC = common.getRight();
     }
 
-    static void register(ModLoadingContext context, IEventBus modBus) {
-        context.registerConfig(ModConfig.Type.COMMON, COMMON_SPEC);
+    static void register(ModContainer container, IEventBus modBus) {
+        container.registerConfig(ModConfig.Type.COMMON, COMMON_SPEC);
         modBus.addListener(RespitefulConfig::onConfigUpdate);
     }
 

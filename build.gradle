@@ -1,5 +1,5 @@
 plugins {
-    id 'net.neoforged.moddev.legacyforge' version '2.0.107'
+    id 'net.neoforged.moddev' version '2.0.107'
     id 'maven-publish'
     id 'me.modmuss50.mod-publish-plugin' version '2.1.1'
     id 'idea'
@@ -12,27 +12,16 @@ base {
 }
 
 def requiredModProjects = [
-    [curseforge: "blueprint",       modrinth: "VsM5EDoI"],
-    [curseforge: "neapolitan",      modrinth: "InYMuiQt"],
-    [curseforge: "farmers-delight", modrinth: "R2OftAxM"],
-    [curseforge: "farmers-respite", modrinth: "fasdaXH5"]
+    [curseforge: "blueprint",                       modrinth: "VsM5EDoI"],
+    [curseforge: "neapolitan",                      modrinth: "InYMuiQt"],
+    [curseforge: "farmers-delight",                 modrinth: "R2OftAxM"],
+    [curseforge: "farmers-respite-unofficial-port", modrinth: "AioQLjKj"]
 ]
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-def legacyNeoForgeVersion = providers.gradleProperty("legacy_neoforge_version").orNull
-def compatibilityPack = providers.gradleProperty("compatibility_pack").getOrElse("create_jei")
-
-legacyForge {
-    if (legacyNeoForgeVersion != null) {
-        enable {
-            neoForgeVersion = legacyNeoForgeVersion
-        }
-    } else {
-        version = project.minecraft_version + '-' + project.forge_version
-    }
-
-    validateAccessTransformers = false
+neoForge {
+    version = project.neo_version
 
     parchment {
         mappingsVersion = project.parchment_mappings_version
@@ -62,7 +51,7 @@ legacyForge {
     }
 
     mods {
-        "${modid}" {
+        "${mod_id}" {
             sourceSet sourceSets.main
         }
     }
@@ -70,30 +59,10 @@ legacyForge {
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
-mixin {
-    add sourceSets.main, "${mod_id}.refmap.json"
-    config "${mod_id}.mixins.json"
-}
-
-// Sets up a dependency configuration called 'localRuntime' and a deobfuscating one called 'modLocalRuntime'
-// These configurations should be used instead of 'runtimeOnly' to declare
-// a dependency that will be present for runtime testing but that is
-// "optional", meaning it will not be pulled by dependents of this mod.
-configurations {
-    runtimeClasspath.extendsFrom localRuntime
-}
-obfuscation {
-    createRemappingConfiguration(configurations.localRuntime)
-}
-
-
 repositories {
     mavenLocal()
     mavenCentral()
-    maven {url = 'https://maven.tterrag.com/'}
-    maven {url = 'https://maven.blamejared.com'}
-    maven {url = "https://maven.jaackson.me"}
-    maven {url = "https://maven.ryanliptak.com/"}
+    maven { url = 'https://maven.ithundxr.dev/snapshots' }
     exclusiveContent {
         forRepository {
             maven {
@@ -105,53 +74,20 @@ repositories {
             includeGroup "maven.modrinth"
         }
     }
-    maven {url = "https://www.cursemaven.com"}
-    maven {url = "https://maven.covers1624.net/repository/maven-hosted"}
 }
 
 dependencies {
-    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${mixin_extras_version}"))
-    implementation(jarJar("io.github.llamalad7:mixinextras-forge:${mixin_extras_version}"))
+    jarJar(implementation("com.tterrag.registrate:Registrate:${registrate_version}"))
 
-    modImplementation(jarJar("com.tterrag.registrate:Registrate:${registrate_version}"))
+    implementation("maven.modrinth:blueprint:${blueprint_version}")
+    implementation("maven.modrinth:neapolitan:${neapolitan_version}")
+    // Neapolitan's data generators reference Gallery even though the released mod does not require it.
+    runtimeOnly("maven.modrinth:gallery:2.0.1")
+    implementation("maven.modrinth:farmers-delight:${farmersdelight_version}")
+    implementation("maven.modrinth:farmers-respite-unofficial-port:${farmersrespite_version}")
 
-    modImplementation("com.tterrag.registrate:Registrate:${registrate_version}")
-    modImplementation("maven.modrinth:blueprint:${blueprint_version}")
-    modImplementation("maven.modrinth:neapolitan:${neapolitan_version}")
-    modImplementation("maven.modrinth:farmers-delight:${farmersdelight_version}")
-    modImplementation("curse.maven:farmers-respite-551453:${farmersrespite_file}")
-
-    modCompileOnly("mezz.jei:jei-${jei_minecraft_version}-common-api:${jei_version}")
-    modCompileOnly("mezz.jei:jei-${jei_minecraft_version}-forge-api:${jei_version}")
-    modCompileOnly("squeek.appleskin:appleskin-forge:${appleskin_version}:api")
-
-    switch (compatibilityPack) {
-        case "create_jei":
-            modLocalRuntime("maven.modrinth:gallery:1.0.3")
-            modLocalRuntime("maven.modrinth:create:mc1.20.1-${create_version}")
-            modLocalRuntime("mezz.jei:jei-${jei_minecraft_version}-forge:${jei_version}")
-            modLocalRuntime("squeek.appleskin:appleskin-forge:${appleskin_version}")
-            break
-        case "emi_tconstruct":
-            modLocalRuntime("maven.modrinth:${emi_project_id}:${emi_version_id}")
-            modLocalRuntime("curse.maven:mantle-74924:${mantle_file}")
-            modLocalRuntime("curse.maven:tinkers-construct-74072:${tconstruct_file}")
-            break
-        case "thermal":
-            modLocalRuntime("com.teamcofh:cofh_core:${cofh_core_version}")
-            modLocalRuntime("com.teamcofh:thermal_core:${thermal_core_version}")
-            modLocalRuntime("com.teamcofh:thermal_foundation:${thermal_foundation_version}") { transitive = false }
-            modLocalRuntime("mezz.jei:jei-${jei_minecraft_version}-forge:${jei_version}")
-            break
-        case "bucketlib":
-            modLocalRuntime("maven.modrinth:${bucketlib_project_id}:${bucketlib_version_id}")
-            break
-        default:
-            throw new GradleException("Unknown compatibility_pack '${compatibilityPack}'. " +
-                "Expected create_jei, emi_tconstruct, thermal, or bucketlib.")
-    }
-
-    annotationProcessor( "org.spongepowered:mixin:0.8.5:processor")
+    compileOnly("maven.modrinth:appleskin:${appleskin_version}")
+    runtimeOnly("maven.modrinth:appleskin:${appleskin_version}")
 
     testImplementation(platform("org.junit:junit-bom:5.10.2"))
     testImplementation("org.junit.jupiter:junit-jupiter")
@@ -168,33 +104,32 @@ jar {
                 "Implementation-Title"    : project.mod_name,
                 "Implementation-Version"  : project.mod_version,
                 "Implementation-Vendor"   : project.mod_authors,
-                'MixinConfigs': "${mod_id}.mixins.json"
+                'MixinConfigs'            : "${mod_id}.mixins.json"
         ])
     }
 }
 
 processResources {
     var replaceProperties = [
-            minecraft_version        : minecraft_version,
-            minecraft_version_range  : minecraft_version_range,
-            forge_version            : forge_version,
-            forge_version_range      : forge_version_range,
-            loader_version_range     : loader_version_range,
-            mod_id                   : mod_id,
-            mod_name                 : mod_name,
-            mod_license              : mod_license,
-            mod_version              : mod_version,
-            mod_authors              : mod_authors,
-            mod_description          : mod_description,
-            "blueprint_version_spec":       blueprint_version_spec,
-            "neapolitan_version_spec":      neapolitan_version_spec,
-            "farmersdelight_version_spec":  farmersdelight_version_spec,
-            "farmersrespite_version_spec":  farmersrespite_version_spec
+            minecraft_version              : minecraft_version,
+            minecraft_version_range        : minecraft_version_range,
+            neo_version                    : neo_version,
+            neo_version_range              : neo_version_range,
+            loader_version_range           : loader_version_range,
+            mod_id                         : mod_id,
+            mod_name                       : mod_name,
+            mod_license                    : mod_license,
+            mod_version                    : mod_version,
+            mod_authors                    : mod_authors,
+            mod_description                : mod_description,
+            "blueprint_version_spec"       : blueprint_version_spec,
+            "neapolitan_version_spec"      : neapolitan_version_spec,
+            "farmersdelight_version_spec"  : farmersdelight_version_spec,
+            "farmersrespite_version_spec"  : farmersrespite_version_spec
     ]
-    replaceProperties.put("file", [jarVersion: project.version])
     inputs.properties(replaceProperties)
 
-    filesMatching(["META-INF/mods.toml"]) {
+    filesMatching(["META-INF/neoforge.mods.toml"]) {
         expand(replaceProperties)
     }
 }
@@ -219,12 +154,11 @@ publishing {
 }
 
 publishMods {
-    file = reobfJar.archiveFile
+    file = jar.archiveFile
     changelog = project.file("CHANGELOG.md").text
     version = mod_version
     type = STABLE
     displayName = "Respiteful ${mod_version} for ${minecraft_version}"
-    modLoaders.add("forge")
     modLoaders.add("neoforge")
 
     curseforge {
@@ -252,7 +186,7 @@ publishMods {
 }
 
 tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+    options.encoding = 'UTF-8'
 }
 
 tasks.named('test') {

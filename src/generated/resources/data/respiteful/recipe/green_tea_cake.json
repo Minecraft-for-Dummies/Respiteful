@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "e": {
+      "tag": "c:eggs"
+    },
+    "m": {
+      "tag": "c:milk"
+    },
+    "s": {
+      "item": "minecraft:sugar"
+    },
+    "t": {
+      "item": "farmersrespite:green_tea_leaves"
+    },
+    "w": {
+      "item": "minecraft:wheat"
+    }
+  },
+  "pattern": [
+    "msm",
+    "tet",
+    "www"
+  ],
+  "result": {
+    "count": 1,
+    "id": "respiteful:green_tea_cake"
+  }
+}

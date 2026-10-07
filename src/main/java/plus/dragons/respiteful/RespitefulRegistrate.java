@@ -5,7 +5,7 @@ import com.tterrag.registrate.AbstractRegistrate;
 import com.tterrag.registrate.util.nullness.NonNullBiFunction;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
-import net.minecraftforge.eventbus.api.IEventBus;
+import net.neoforged.bus.api.IEventBus;
 import plus.dragons.respiteful.entries.builders.MobEffectBuilder;
 
 public class RespitefulRegistrate extends AbstractRegistrate<RespitefulRegistrate> {
@@ -15,7 +15,7 @@ public class RespitefulRegistrate extends AbstractRegistrate<RespitefulRegistrat
     }
 
     @Override
-    protected RespitefulRegistrate registerEventListeners(IEventBus bus) {
+    public RespitefulRegistrate registerEventListeners(IEventBus bus) {
         return super.registerEventListeners(bus);
     }
 

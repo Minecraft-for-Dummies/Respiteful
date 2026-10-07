@@ -1,6 +1,5 @@
 package plus.dragons.respiteful.common;
 
-import com.teamabnormals.blueprint.core.api.BlueprintCauldronInteraction;
 import com.teamabnormals.neapolitan.core.other.NeapolitanCauldronInteractions;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import plus.dragons.respiteful.Respiteful;
@@ -9,17 +8,16 @@ import plus.dragons.respiteful.entries.RespitefulItems;
 
 /** Interaction maps for Respiteful's item-backed milkshake cauldrons. */
 public final class RespitefulCauldronInteractions {
-    public static final BlueprintCauldronInteraction GREEN_TEA_MILKSHAKE = create("green_tea_milkshake");
-    public static final BlueprintCauldronInteraction YELLOW_TEA_MILKSHAKE = create("yellow_tea_milkshake");
-    public static final BlueprintCauldronInteraction BLACK_TEA_MILKSHAKE = create("black_tea_milkshake");
-    public static final BlueprintCauldronInteraction COFFEE_MILKSHAKE = create("coffee_milkshake");
+    public static final CauldronInteraction.InteractionMap GREEN_TEA_MILKSHAKE =
+        CauldronInteraction.newInteractionMap(Respiteful.location("green_tea_milkshake").toString());
+    public static final CauldronInteraction.InteractionMap YELLOW_TEA_MILKSHAKE =
+        CauldronInteraction.newInteractionMap(Respiteful.location("yellow_tea_milkshake").toString());
+    public static final CauldronInteraction.InteractionMap BLACK_TEA_MILKSHAKE =
+        CauldronInteraction.newInteractionMap(Respiteful.location("black_tea_milkshake").toString());
+    public static final CauldronInteraction.InteractionMap COFFEE_MILKSHAKE =
+        CauldronInteraction.newInteractionMap(Respiteful.location("coffee_milkshake").toString());
 
     private RespitefulCauldronInteractions() {
-    }
-
-    private static BlueprintCauldronInteraction create(String name) {
-        return BlueprintCauldronInteraction.register(Respiteful.location(name),
-            CauldronInteraction.newInteractionMap());
     }
 
     public static void registerInteractions() {

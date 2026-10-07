@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": {
+      "item": "minecraft:snow_block"
+    },
+    "i": {
+      "item": "respiteful:coffee_ice_cream"
+    }
+  },
+  "pattern": [
+    "###",
+    "#i#",
+    "###"
+  ],
+  "result": {
+    "count": 8,
+    "id": "respiteful:coffee_ice_cream_block"
+  }
+}

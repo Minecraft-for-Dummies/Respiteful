@@ -10,27 +10,22 @@ import com.tterrag.registrate.providers.RegistrateTagsProvider;
 import com.tterrag.registrate.util.nullness.NonNullBiFunction;
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
 import com.tterrag.registrate.util.nullness.NonnullType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
-import net.minecraftforge.common.util.NonNullFunction;
-import net.minecraftforge.registries.ForgeRegistries;
+import com.tterrag.registrate.util.nullness.NonNullFunction;
 import org.jetbrains.annotations.Nullable;
 
 public class MobEffectBuilder<T extends MobEffect, P> extends AbstractBuilder<MobEffect, T, P, MobEffectBuilder<T, P>> {
     public static final ProviderType<RegistrateTagsProvider.IntrinsicImpl<MobEffect>> MOB_EFFECT_TAGS = ProviderType
-        .register("tags/mob_effect", type -> (parent, event) -> new RegistrateTagsProvider.IntrinsicImpl<>(
-            parent,
-            type,
+        .registerIntrinsicTag(
+            "tags/mob_effect",
             "mob_effect",
-            event.getGenerator().getPackOutput(),
             Registries.MOB_EFFECT,
-            event.getLookupProvider(),
-            effect -> ForgeRegistries.MOB_EFFECTS.getResourceKey(effect).orElseThrow(),
-            event.getExistingFileHelper()
-        ));
+            effect -> BuiltInRegistries.MOB_EFFECT.getResourceKey(effect).orElseThrow());
     private final NonNullBiFunction<MobEffectCategory, Integer, T> factory;
     protected MobEffectCategory category = MobEffectCategory.NEUTRAL;
     protected int color = 0xFFFFFF;
@@ -38,7 +33,7 @@ public class MobEffectBuilder<T extends MobEffect, P> extends AbstractBuilder<Mo
     protected String description;
 
     protected MobEffectBuilder(AbstractRegistrate<?> owner, P parent, String name, BuilderCallback callback, NonNullBiFunction<MobEffectCategory, Integer, T> factory) {
-        super(owner, parent, name, callback, ForgeRegistries.Keys.MOB_EFFECTS);
+        super(owner, parent, name, callback, Registries.MOB_EFFECT);
         this.factory = factory;
     }
 

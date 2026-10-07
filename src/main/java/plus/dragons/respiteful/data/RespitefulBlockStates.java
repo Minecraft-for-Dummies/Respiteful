@@ -9,8 +9,8 @@ import net.minecraft.world.level.block.AbstractCandleBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CakeBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
-import net.minecraftforge.client.model.generators.ConfiguredModel;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 
 public class RespitefulBlockStates {
 
@@ -37,10 +37,10 @@ public class RespitefulBlockStates {
             .forAllStates(state -> {
                 boolean lit = state.getValue(AbstractCandleBlock.LIT);
                 String name = lit ? ctx.getName() + "_lit" : ctx.getName();
-                String candle = "minecraft:block/" + ForgeRegistries.BLOCKS.getKey(ctx.getEntry().getCandle()).getPath() + (lit ? "_lit" : "");
-                String textureBaseName = "block/" + ForgeRegistries.BLOCKS.getKey(ctx.get().getCake()).getPath();
+                String candle = "minecraft:block/" + BuiltInRegistries.BLOCK.getKey(ctx.getEntry().getCandle()).getPath() + (lit ? "_lit" : "");
+                String textureBaseName = "block/" + BuiltInRegistries.BLOCK.getKey(ctx.get().getCake()).getPath();
                 return ConfiguredModel.builder().modelFile(
-                    prov.models().withExistingParent(name, new ResourceLocation("block/template_cake_with_candle"))
+                    prov.models().withExistingParent(name, ResourceLocation.withDefaultNamespace("block/template_cake_with_candle"))
                         .texture("particle", textureBaseName + "_side")
                         .texture("bottom", textureBaseName + "_bottom")
                         .texture("top", textureBaseName + "_top")
