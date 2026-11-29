@@ -2,8 +2,14 @@ package plus.dragons.respiteful.entries;
 
 import com.tterrag.registrate.util.entry.FluidEntry;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.Fluid;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -14,12 +20,6 @@ import plus.dragons.respiteful.common.fluid.RespitefulTeaFluidType;
 
 import static plus.dragons.respiteful.Respiteful.REGISTRATE;
 
-/**
- * Registers Respiteful's machine-only fluids without blocks or buckets.
- *
- * <p>The public {@link FluidEntry} fields are a compatibility facade. Registration itself is handled
- * by NeoForge so no code ever attempts to resolve a synthetic {@code *_bucket} item.</p>
- */
 public final class RespitefulFluids {
     private static final DeferredRegister<FluidType> FLUID_TYPES =
         DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, Respiteful.ID);
@@ -63,12 +63,47 @@ public final class RespitefulFluids {
         return new TeaFluidRegistration(name, tint);
     }
 
+    @EventBusSubscriber(modid = Respiteful.ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    public static final class ClientEvents {
+        @SubscribeEvent
+        public static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
+            registerTeaClient(event, MINT_GREEN_TEA_REGISTRATION);
+            registerTeaClient(event, VANILLA_MILK_TEA_REGISTRATION);
+            registerTeaClient(event, ADZUKI_MILK_TEA_REGISTRATION);
+            registerTeaClient(event, MOCHA_COFFEE_REGISTRATION);
+        }
+
+        private static void registerTeaClient(RegisterClientExtensionsEvent event, TeaFluidRegistration reg) {
+            event.registerFluidType(new IClientFluidTypeExtensions() {
+                private static final ResourceLocation STILL = ResourceLocation.withDefaultNamespace("block/water_still");
+                private static final ResourceLocation FLOW = ResourceLocation.withDefaultNamespace("block/water_flow");
+
+                @Override
+                public ResourceLocation getStillTexture() {
+                    return STILL;
+                }
+
+                @Override
+                public ResourceLocation getFlowingTexture() {
+                    return FLOW;
+                }
+
+                @Override
+                public int getTintColor() {
+                    return reg.tint;
+                }
+            }, reg.type.get());
+        }
+    }
+
     private static final class TeaFluidRegistration {
+        private final int tint;
         private final DeferredHolder<FluidType, FluidType> type;
         private final DeferredHolder<Fluid, BaseFlowingFluid.Source> source;
         private final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> flowing;
 
         private TeaFluidRegistration(String name, int tint) {
+            this.tint = tint;
             this.type = FLUID_TYPES.register(name, () -> new RespitefulTeaFluidType(name, tint));
             this.source = FLUIDS.register(name, () -> new BaseFlowingFluid.Source(this.properties()));
             this.flowing = FLUIDS.register("flowing_" + name,
